@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inscripción y entrada</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--panel:#fff;--ink:#0d0c0b;--sub:#5d574e;--line:#c3bcb1;--brick:#c8371e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:40px}
+h1,h2{margin:0;line-height:1.07;font-weight:800;text-wrap:balance}
+p{margin:0}
+header{background:var(--ink);color:var(--bg);padding:22px max(4vw,16px) 26px}
+header div{max-width:620px;margin:auto}
+header .k{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#ff8e76}
+header h1{font-size:clamp(27px,6vw,40px);margin:7px 0 9px}
+header p.m{font-size:16px;opacity:.82}
+main{max-width:620px;margin:auto;padding:0 max(4vw,16px)}
+form{background:var(--panel);border:2px solid var(--ink);border-top:0;padding:22px 20px 26px}
+.f{margin-bottom:20px}
+label{display:block;font-weight:700;margin-bottom:5px;font-size:15px}
+input[type=text]{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font:16px/1.4 inherit}
+input[type=text]:focus{border-color:var(--brick);outline:3px solid #f6b9ac;outline-offset:1px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ops label{position:relative;margin:0}
+.ops input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.ops span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:6px 8px;border:2px solid var(--line);font-weight:700}
+.ops input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ops input:focus-visible+span{outline:3px solid var(--brick);outline-offset:1px}
+.w{grid-column:1/-1}
+.err{color:var(--brick);font-weight:700;font-size:14px;margin-top:5px}
+#avi{font-size:13.5px;line-height:1.45;color:var(--sub);margin-bottom:18px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:700 16px/1.2 inherit;text-decoration:none;cursor:pointer}
+button.main{width:100%;min-height:56px;font-size:17px;background:var(--brick);border-color:var(--brick);color:#fff}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+#tk{background:#fff;border:2px solid var(--ink);margin-top:14px}
+#tk .hd{background:var(--ink);color:#fff;padding:14px 18px}
+#tk .hd .k{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#ff8e76;font-weight:700}
+#tk .hd h2{font-size:21px;margin-top:3px;color:#fff}
+#tk .bd{padding:20px 18px;text-align:center}
+#tk canvas{width:min(100%,260px);margin:auto;display:block;background:#fff}
+#tk dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;margin:18px 0 0;padding-top:14px;border-top:2px dashed var(--line);font-size:15px}
+#tk dt{font-weight:700;color:var(--sub)}#tk dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+#tk .cod{background:#f2efea;border-top:2px solid var(--ink);padding:9px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px}
+#shot{background:var(--brick);color:#fff;padding:13px 16px;font-weight:700;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div>
+  <p class="k" id="p-k">Entrada gratuita</p>
+  <h1 id="p-nom">Cargando…</h1>
+  <p class="m" id="p-meta"></p>
+</div></header>
+<main>
+  <form id="pf" novalidate hidden>
+    <div class="f">
+      <label for="q-nom">Nombre y apellido</label>
+      <input type="text" id="q-nom" autocomplete="name" autocapitalize="words" maxlength="70" aria-describedby="e-nom">
+      <p class="err" id="e-nom" role="alert" hidden></p>
+    </div>
+    <div class="f">
+      <label id="l-tipo">Documento de identidad</label>
+      <div class="ops" role="radiogroup" aria-labelledby="l-tipo">
+        <label><input type="radio" name="tp" value="R" id="t-r" checked><span>RUT</span></label>
+        <label><input type="radio" name="tp" value="D" id="t-d"><span>DNI o pasaporte</span></label>
+      </div>
+    </div>
+    <div class="f">
+      <label for="q-doc" id="l-doc">RUT</label>
+      <input type="text" id="q-doc" placeholder="12.345.678-5" autocomplete="off" autocapitalize="characters" maxlength="20" aria-describedby="e-doc">
+      <p class="err" id="e-doc" role="alert" hidden></p>
+    </div>
+    <div class="f">
+      <label id="l-sx">Sexo</label>
+      <div class="ops" role="radiogroup" aria-labelledby="l-sx">
+        <label><input type="radio" name="sx" value="M" id="s-m"><span>Mujer</span></label>
+        <label><input type="radio" name="sx" value="H" id="s-h"><span>Hombre</span></label>
+        <label class="w"><input type="radio" name="sx" value="N" id="s-n"><span>Prefiero no responder</span></label>
+      </div>
+      <p class="err" id="e-sx" role="alert" hidden></p>
+    </div>
+    <p id="avi"></p>
+    <button class="main" id="q-ok">Generar mi entrada</button>
+  </form>
+
+  <section id="pok" hidden tabindex="-1">
+    <div id="tk">
+      <div class="hd"><p class="k">Entrada · <span id="tk-k"></span></p><h2 id="tk-nom"></h2></div>
+      <div class="bd">
+        <canvas id="tk-q" role="img" aria-label="Código QR de tu entrada"></canvas>
+        <dl>
+          <dt>Asistente</dt><dd id="tk-per"></dd>
+          <dt id="tk-dl">RUT</dt><dd id="tk-doc"></dd>
+          <dt>Fecha</dt><dd id="tk-fe"></dd>
+          <dt id="tk-ll" hidden>Lugar</dt><dd id="tk-lu" hidden></dd>
+        </dl>
+      </div>
+      <div class="cod"><span id="tk-cod"></span><span>Presenta este QR en el acceso</span></div>
+    </div>
+    <p id="shot">Toma una captura de pantalla de esta entrada. La necesitarás en la puerta y no te llegará por correo.</p>
+    <div class="row"><a class="btn" id="q-png" download>Descargar entrada</a><button type="button" id="q-otra">Generar otra entrada</button></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const A0 = "El Ministerio de Ciencia, Tecnología, Conocimiento e Innovación usará estos datos para controlar el acceso y elaborar estadísticas de participación. No se publicarán datos individuales.";
+const AVISO = A0[0] === '_' ? 'El Ministerio de Ciencia, Tecnología, Conocimiento e Innovación usará estos datos para controlar el acceso y elaborar estadísticas de participación. No se publicarán datos individuales.' : A0;
+const $ = id => document.getElementById(id);
+const SX = { M: 'Mujer', H: 'Hombre', N: 'Prefiero no responder' };
+const lim = s => String(s ?? '').replace(/[|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const A32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32d(t) {
+  const o = []; let v = 0, n = 0;
+  for (const c of String(t).toUpperCase()) { const i = A32.indexOf(c); if (i < 0) continue; v = ((v << 5) | i) >>> 0; n += 5; if (n >= 8) { o.push((v >>> (n - 8)) & 255); n -= 8; v &= (1 << n) - 1; } }
+  return new TextDecoder().decode(new Uint8Array(o));
+}
+const sello = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).padStart(7, '0').slice(-4); };
+
+const soloRut = v => String(v || '').toUpperCase().replace(/[^0-9K]/g, '');
+function rutOk(v) {
+  const s = soloRut(v); if (!/^\d{6,8}[0-9K]$/.test(s)) return false;
+  let t = 0, m = 2; for (let i = s.length - 2; i >= 0; i--) { t += +s[i] * m; m = m === 7 ? 2 : m + 1; }
+  const r = 11 - t % 11; return s.slice(-1) === (r === 11 ? '0' : r === 10 ? 'K' : String(r));
+}
+const rutFmt = v => { const s = soloRut(v); return s.length < 2 ? s : s.slice(0, -1).replace(/\B(?=(\d{3})+$)/g, '.') + '-' + s.slice(-1); };
+const docFmt = v => String(v || '').toUpperCase().replace(/[.\s]/g, '');
+
+const dleg = s => new Date(s + 'T12:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+function rango(e) {
+  if (!e.inicio) return 'Fecha por confirmar';
+  if (!e.fin || e.fin === e.inicio) return dleg(e.inicio);
+  return (e.inicio.slice(0, 7) === e.fin.slice(0, 7) ? +e.inicio.slice(8) : dleg(e.inicio)) + ' al ' + dleg(e.fin);
+}
+function pintaQr(cv, txt, px) {
+  const q = qrcode(0, 'M'); q.addData(txt); q.make();
+  const n = q.getModuleCount(), e = Math.max(2, Math.floor(px / (n + 8))), s = (n + 8) * e;
+  cv.width = s; cv.height = s; const c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, s, s); c.fillStyle = '#0d0c0b';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) c.fillRect((x + 4) * e, (y + 4) * e, e, e);
+}
+
+let EV = null, TK = null;
+const esRut = () => $('t-r').checked;
+const marca = (c, t) => { $('e-' + c).textContent = t || ''; $('e-' + c).hidden = !t; };
+function tipoCambia() {
+  $('l-doc').textContent = esRut() ? 'RUT' : 'Número de DNI o pasaporte';
+  $('q-doc').placeholder = esRut() ? '12.345.678-5' : 'Tal como aparece en tu documento';
+  marca('doc', '');
+}
+function iniciar() {
+  try {
+    const [codigo, nombre, inicio, fin, lugar] = b32d((location.hash.match(/^#e-([A-Za-z2-7]+)/) || [])[1] || '').split('|');
+    if (!codigo || !nombre) throw 0;
+    EV = { codigo, nombre, inicio, fin, lugar };
+  } catch (err) { EV = null; }
+  if (!EV) {
+    $('p-k').textContent = 'Enlace incompleto';
+    $('p-nom').textContent = 'No pudimos leer la actividad';
+    $('p-meta').textContent = 'Vuelve a escanear el código QR del afiche o pide ayuda en el acceso.';
+    return;
+  }
+  document.title = 'Entrada · ' + EV.nombre;
+  $('p-nom').textContent = EV.nombre;
+  $('p-meta').textContent = [EV.inicio ? rango(EV) : '', EV.lugar].filter(Boolean).join(' · ');
+  $('p-meta').hidden = !$('p-meta').textContent;
+  $('avi').textContent = AVISO;
+  $('pf').hidden = false;
+}
+function enviar(ev) {
+  ev.preventDefault();
+  const nom = lim($('q-nom').value), doc = $('q-doc').value.trim();
+  const sx = document.querySelector('[name=sx]:checked');
+  marca('nom', nom.length < 3 ? 'Escribe tu nombre y apellido.' : '');
+  marca('doc', esRut() ? (rutOk(doc) ? '' : 'Ese RUT no es válido. Revisa los números y el dígito verificador.')
+    : (/^[A-Za-z0-9][A-Za-z0-9.\- ]{3,19}$/.test(doc) ? '' : 'Escribe el número tal como aparece en tu documento.'));
+  marca('sx', sx ? '' : 'Elige una opción.');
+  const mal = $('pf').querySelector('.err:not([hidden])');
+  if (mal) { const i = mal.parentNode.querySelector('input'); if (i) i.focus(); return; }
+  TK = { nombre: nom.slice(0, 60), tipo: esRut() ? 'R' : 'D', doc: esRut() ? rutFmt(doc) : docFmt(doc), sexo: sx.value };
+  muestra();
+}
+function muestra() {
+  const base = ['CP1', EV.codigo, TK.nombre, TK.tipo + TK.doc, TK.sexo].join('|');
+  pintaQr($('tk-q'), base + '|' + sello(base), 520);
+  $('tk-k').textContent = EV.codigo;
+  $('tk-nom').textContent = EV.nombre;
+  $('tk-per').textContent = TK.nombre;
+  $('tk-dl').textContent = TK.tipo === 'R' ? 'RUT' : 'Documento';
+  $('tk-doc').textContent = TK.doc;
+  $('tk-fe').textContent = EV.inicio ? rango(EV) : 'Por confirmar';
+  $('tk-ll').hidden = $('tk-lu').hidden = !EV.lugar;
+  $('tk-lu').textContent = EV.lugar || '';
+  $('tk-cod').textContent = SX[TK.sexo];
+  $('pf').hidden = true; $('pok').hidden = false; $('pok').focus(); scrollTo(0, 0);
+  dibuja();
+}
+function dibuja() {
+  const cv = document.createElement('canvas'), W = 1000, H = 1400, c = cv.getContext('2d');
+  cv.width = W; cv.height = H;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#0d0c0b'; c.fillRect(0, 0, W, 200);
+  c.fillStyle = '#ff8e76'; c.font = '700 30px "Schibsted Grotesk", sans-serif';
+  c.fillText('ENTRADA · ' + EV.codigo, 50, 76);
+  c.fillStyle = '#fff'; c.font = '800 46px "Schibsted Grotesk", sans-serif';
+  const w = c.measureText(EV.nombre).width;
+  if (w > W - 100) c.font = '800 ' + Math.max(24, Math.floor(46 * (W - 100) / w)) + 'px "Schibsted Grotesk", sans-serif';
+  c.fillText(EV.nombre, 50, 146);
+  const q = document.createElement('canvas');
+  const base = ['CP1', EV.codigo, TK.nombre, TK.tipo + TK.doc, TK.sexo].join('|');
+  pintaQr(q, base + '|' + sello(base), 780);
+  c.imageSmoothingEnabled = false; c.drawImage(q, (W - 780) / 2, 250, 780, 780);
+  c.fillStyle = '#0d0c0b'; c.font = '800 40px "Schibsted Grotesk", sans-serif'; c.textAlign = 'center';
+  c.fillText(TK.nombre, W / 2, 1110);
+  c.font = '500 32px "Schibsted Grotesk", sans-serif'; c.fillStyle = '#5d574e';
+  c.fillText(TK.doc + ' · ' + SX[TK.sexo], W / 2, 1160);
+  c.fillText(EV.inicio ? rango(EV) : 'Fecha por confirmar', W / 2, 1212);
+  if (EV.lugar) c.fillText(EV.lugar, W / 2, 1262);
+  c.fillStyle = '#c8371e'; c.font = '700 30px "Schibsted Grotesk", sans-serif';
+  c.fillText('Presenta este QR en el acceso', W / 2, 1340);
+  try { $('q-png').href = cv.toDataURL('image/png'); $('q-png').download = 'Entrada ' + EV.codigo + '.png'; } catch (e) { $('q-png').hidden = true; }
+}
+$('pf').addEventListener('submit', enviar);
+for (const i of ['t-r', 't-d']) $(i).addEventListener('change', () => { $('q-doc').value = ''; tipoCambia(); });
+$('q-doc').addEventListener('blur', () => { if (esRut() && $('q-doc').value) { $('q-doc').value = rutFmt($('q-doc').value); if (rutOk($('q-doc').value)) marca('doc', ''); } });
+$('q-nom').addEventListener('input', () => marca('nom', ''));
+document.querySelectorAll('[name=sx]').forEach(x => x.addEventListener('change', () => marca('sx', '')));
+$('q-otra').addEventListener('click', () => { $('pf').reset(); tipoCambia(); ['nom', 'doc', 'sx'].forEach(c => marca(c, '')); $('pok').hidden = true; $('pf').hidden = false; $('q-nom').focus(); scrollTo(0, 0); });
+addEventListener('hashchange', () => location.reload());
+iniciar();
+}
+</script>
+</body>
+</html>

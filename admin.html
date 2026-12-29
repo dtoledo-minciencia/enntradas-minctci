@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administración y Control de Acceso · CTCI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--panel:#fff;--ink:#0d0c0b;--sub:#5d574e;--line:#c3bcb1;--brick:#c8371e;--ok:#186a3b;--warn:#9a5b00}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;padding-bottom:50px}
+header{background:var(--ink);color:var(--bg);padding:20px max(4vw,16px)}
+header div{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header .k{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#ff8e76;margin:0}
+header h1{font-size:24px;margin:2px 0 0}
+main{max-width:760px;margin:20px auto 0;padding:0 max(4vw,16px)}
+.card{background:var(--panel);border:2px solid var(--ink);padding:20px;margin-bottom:18px}
+h2{margin:0 0 14px;font-size:20px}
+.f{margin-bottom:14px}
+label{display:block;font-weight:700;margin-bottom:4px;font-size:14px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--line);background:#fff;color:var(--ink);font:16px inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 15px inherit;cursor:pointer;text-decoration:none}
+button.main{background:var(--brick);border-color:var(--brick);color:#fff}
+button:disabled{opacity:.6;cursor:wait}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tabs button{flex:1}
+.tabs button.act{background:var(--ink);color:#fff}
+.ev-item{border-top:2px solid var(--line);padding:14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ev-item:first-child{border-top:0;padding-top:0}
+.tag{display:inline-block;background:#f2efea;border:1px solid var(--ink);padding:2px 8px;font-size:12px;font-weight:700}
+.res-box{padding:16px;border:2px solid var(--ink);margin-top:14px;font-weight:700}
+.res-ok{background:#e8f8ef;border-color:var(--ok);color:var(--ok)}
+.res-warn{background:#fef5e7;border-color:var(--warn);color:var(--warn)}
+.res-err{background:#fdecea;border-color:var(--brick);color:var(--brick)}
+#reader{width:100%;max-width:440px;margin:0 auto;border:2px solid var(--ink);background:#000}
+.link-box{background:#f2efea;padding:10px;font-size:13px;word-break:break-all;border:1px solid var(--line);margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div>
+      <p class="k">Subsecretaría de CTCI</p>
+      <h1>Gestión de Eventos y Acceso</h1>
+    </div>
+    <button id="btn-salir" hidden>Cerrar sesión</button>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="sec-login" class="card">
+    <h2>Acceso restringido</h2>
+    <form id="f-login">
+      <div class="f">
+        <label for="in-clave">Clave de administración</label>
+        <input type="password" id="in-clave" required>
+      </div>
+      <p id="err-login" style="color:var(--brick);font-weight:700;margin-bottom:12px" hidden></p>
+      <button class="main" id="btn-login">Ingresar</button>
+    </form>
+  </section>
+
+  <!-- PANEL -->
+  <section id="sec-app" hidden>
+    <div class="tabs">
+      <button type="button" id="tab-scan" class="act">Escanear QR en puerta</button>
+      <button type="button" id="tab-ev">Crear / Editar Eventos</button>
+    </div>
+
+    <!-- ESCÁNER -->
+    <div id="vista-scan" class="card">
+      <h2>Control de acceso</h2>
+      <div class="f">
+        <label for="sel-ev-scan">Validar para el evento:</label>
+        <select id="sel-ev-scan">
+          <option value="">Cualquier evento válido</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <button type="button" class="main" id="btn-cam-on">Activar cámara</button>
+        <button type="button" id="btn-cam-off" hidden>Detener cámara</button>
+      </div>
+      <div id="reader"></div>
+      <div id="scan-res" class="res-box" hidden></div>
+    </div>
+
+    <!-- GESTOR DE EVENTOS -->
+    <div id="vista-ev" hidden>
+      <div class="card">
+        <h2 id="tit-form-ev">Nuevo evento</h2>
+        <form id="f-ev">
+          <div class="grid2">
+            <div class="f">
+              <label for="ev-cod">Código corto (ej: ASTRO26)</label>
+              <input type="text" id="ev-cod" maxlength="16" placeholder="ASTRO26" required>
+            </div>
+            <div class="f">
+              <label for="ev-lug">Lugar (opcional)</label>
+              <input type="text" id="ev-lug" maxlength="80" placeholder="Centro Cultural...">
+            </div>
+          </div>
+          <div class="f">
+            <label for="ev-nom">Nombre del evento</label>
+            <input type="text" id="ev-nom" maxlength="90" placeholder="Día de la Astronomía" required>
+          </div>
+          <div class="grid2">
+            <div class="f">
+              <label for="ev-ini">Fecha inicio</label>
+              <input type="date" id="ev-ini">
+            </div>
+            <div class="f">
+              <label for="ev-fin">Fecha término (opcional)</label>
+              <input type="date" id="ev-fin">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="main" id="btn-guardar-ev">Guardar evento en Planilla</button>
+            <button type="button" id="btn-limpiar-ev">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Eventos creados y enlaces de inscripción</h2>
+        <div id="lista-ev">Cargando…</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+// PEGA AQUÍ LA MISMA URL DE TU APPS SCRIPT (terminada en /exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbzOzKJrQuIqTFYHIESdnUoMKIZgMK1Mc_ApmQ820NfyAVtksd0xy0NDjKrhH1rWdSXDkg/exec";
+
+const $ = id => document.getElementById(id);
+const SX = { M: 'Mujer', H: 'Hombre', N: 'Prefiero no responder' };
+let CLAVE = sessionStorage.getItem('ctci_clave') || '';
+let EVENTOS = [];
+let qrScanner = null;
+let procesandoScan = false;
+
+// Codificador Base32 compatible con el decodificador de index.html
+const A32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32e(str) {
+  const bytes = new TextEncoder().encode(str);
+  let out = '', v = 0, n = 0;
+  for (const b of bytes) {
+    v = (v << 8) | b;
+    n += 8;
+    while (n >= 5) {
+      out += A32[(v >>> (n - 5)) & 31];
+      n -= 5;
+    }
+  }
+  if (n > 0) out += A32[(v << (5 - n)) & 31];
+  return out;
+}
+
+const sello = t => {
+  let h = 2166136261;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36).padStart(7, '0').slice(-4);
+};
+
+function urlPublicaEvento(e) {
+  const payload = [e.codigo, e.nombre, e.inicio || '', e.fin || '', e.lugar || ''].join('|');
+  const base = location.href.replace(/admin\.html.*$/i, '').replace(/\/?$/, '/');
+  return base + 'index.html#e-' + b32e(payload);
+}
+
+async function api(datos) {
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...datos, clave: CLAVE })
+  });
+  return r.json();
+}
+
+async function intentarLogin(clave) {
+  CLAVE = clave;
+  $('btn-login').disabled = true;
+  $('err-login').hidden = true;
+  try {
+    const res = await api({ action: 'login' });
+    if (!res.ok) {
+      $('err-login').textContent = res.error || 'Clave incorrecta';
+      $('err-login').hidden = false;
+      sessionStorage.removeItem('ctci_clave');
+      return;
+    }
+    sessionStorage.setItem('ctci_clave', CLAVE);
+    EVENTOS = res.eventos || [];
+    renderEventos();
+    $('sec-login').hidden = true;
+    $('sec-app').hidden = false;
+    $('btn-salir').hidden = false;
+  } catch (e) {
+    $('err-login').textContent = 'No se pudo conectar con Google Sheets. Revisa API_URL.';
+    $('err-login').hidden = false;
+  } finally {
+    $('btn-login').disabled = false;
+  }
+}
+
+$('f-login').addEventListener('submit', e => {
+  e.preventDefault();
+  intentarLogin($('in-clave').value.trim());
+});
+
+$('btn-salir').addEventListener('click', () => {
+  sessionStorage.removeItem('ctci_clave');
+  location.reload();
+});
+
+// Pestañas
+$('tab-scan').addEventListener('click', () => {
+  $('tab-scan').classList.add('act'); $('tab-ev').classList.remove('act');
+  $('vista-scan').hidden = false; $('vista-ev').hidden = true;
+});
+$('tab-ev').addEventListener('click', () => {
+  $('tab-ev').classList.add('act'); $('tab-scan').classList.remove('act');
+  $('vista-ev').hidden = false; $('vista-scan').hidden = true;
+});
+
+function renderEventos() {
+  const sel = $('sel-ev-scan');
+  const actual = sel.value;
+  sel.innerHTML = '<option value="">Cualquier evento válido</option>' +
+    EVENTOS.map(e => `<option value="${e.codigo}">${e.codigo} · ${e.nombre}</option>`).join('');
+  sel.value = actual;
+
+  const cont = $('lista-ev');
+  if (!EVENTOS.length) {
+    cont.innerHTML = '<p>Aún no hay eventos creados.</p>';
+    return;
+  }
+  cont.innerHTML = '';
+  EVENTOS.slice().reverse().forEach(ev => {
+    const link = urlPublicaEvento(ev);
+    const div = document.createElement('div');
+    div.className = 'ev-item';
+    div.innerHTML = `
+      <div style="flex:1;min-width:240px">
+        <span class="tag">${ev.codigo}</span>
+        <strong style="display:block;font-size:18px;margin-top:4px">${ev.nombre}</strong>
+        <span style="font-size:14px;color:var(--sub)">${[ev.inicio, ev.lugar].filter(Boolean).join(' · ')}</span>
+        <div class="link-box">${link}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" data-copy="${link}">Copiar enlace</button>
+          <a class="btn" href="${link}" target="_blank" rel="noopener">Abrir formulario</a>
+          <button type="button" data-edit="${ev.codigo}">Editar</button>
+        </div>
+      </div>
+      <canvas width="130" height="130" style="border:1px solid var(--line)"></canvas>
+    `;
+    // Dibujar QR del afiche para compartir el formulario
+    const cv = div.querySelector('canvas');
+    const q = qrcode(0, 'M'); q.addData(link); q.make();
+    const n = q.getModuleCount(), esc = Math.max(2, Math.floor(130 / (n + 4))), sz = (n + 4) * esc;
+    cv.width = sz; cv.height = sz;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, sz, sz); ctx.fillStyle = '#0d0c0b';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) ctx.fillRect((x + 2) * esc, (y + 2) * esc, esc, esc);
+
+    div.querySelector('[data-copy]').addEventListener('click', b => {
+      navigator.clipboard.writeText(link);
+      b.target.textContent = '¡Copiado!';
+      setTimeout(() => b.target.textContent = 'Copiar enlace', 1500);
+    });
+    div.querySelector('[data-edit]').addEventListener('click', () => {
+      $('ev-cod').value = ev.codigo;
+      $('ev-nom').value = ev.nombre;
+      $('ev-ini').value = ev.inicio || '';
+      $('ev-fin').value = ev.fin || '';
+      $('ev-lug').value = ev.lugar || '';
+      $('tit-form-ev').textContent = 'Editando: ' + ev.codigo;
+      scrollTo(0, 0);
+    });
+    cont.appendChild(div);
+  });
+}
+
+$('btn-limpiar-ev').addEventListener('click', () => {
+  $('f-ev').reset();
+  $('tit-form-ev').textContent = 'Nuevo evento';
+});
+
+$('f-ev').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('btn-guardar-ev').disabled = true;
+  try {
+    const res = await api({
+      action: 'guardarEvento',
+      evento: {
+        codigo: $('ev-cod').value.trim().toUpperCase(),
+        nombre: $('ev-nom').value.trim(),
+        inicio: $('ev-ini').value,
+        fin: $('ev-fin').value,
+        lugar: $('ev-lug').value.trim()
+      }
+    });
+    if (!res.ok) { alert(res.error || 'Error al guardar'); return; }
+    EVENTOS = res.eventos;
+    renderEventos();
+    $('f-ev').reset();
+    $('tit-form-ev').textContent = 'Nuevo evento';
+  } finally {
+    $('btn-guardar-ev').disabled = false;
+  }
+});
+
+// ESCÁNER DE CÁMARA
+function mostrarResultado(tipo, html) {
+  const box = $('scan-res');
+  box.className = 'res-box res-' + tipo;
+  box.innerHTML = html;
+  box.hidden = false;
+}
+
+async function procesarTextoQR(txt) {
+  if (procesandoScan) return;
+  procesandoScan = true;
+  try {
+    // Formato generado por index.html: CP1|CODIGO|NOMBRE|R12.345.678-5|M|SELLO
+    const partes = String(txt || '').split('|');
+    if (partes.length !== 6 || partes[0] !== 'CP1') {
+      mostrarResultado('err', 'QR no corresponde a una entrada CTCI válida.');
+      return;
+    }
+    const [pref, codigo, nombre, tipoYDoc, sxCod, firma] = partes;
+    const base = [pref, codigo, nombre, tipoYDoc, sxCod].join('|');
+    if (sello(base) !== firma) {
+      mostrarResultado('err', 'Firma de entrada inválida o QR adulterado.');
+      return;
+    }
+    const filtroEv = $('sel-ev-scan').value;
+    if (filtroEv && filtroEv !== codigo) {
+      mostrarResultado('err', `Esta entrada es para otro evento (${codigo}), no para ${filtroEv}.`);
+      return;
+    }
+
+    const tipo = tipoYDoc[0] === 'R' ? 'RUT' : 'DNI/Pasaporte';
+    const doc = tipoYDoc.slice(1);
+    mostrarResultado('warn', `Verificando a ${nombre} (${doc})…`);
+
+    const evInfo = EVENTOS.find(x => x.codigo === codigo);
+    const res = await api({
+      action: 'escanear',
+      codigo,
+      nombreEvento: evInfo ? evInfo.nombre : codigo,
+      nombre,
+      tipo,
+      doc,
+      sexo: SX[sxCod] || sxCod
+    });
+
+    if (!res.ok) {
+      mostrarResultado('err', 'Error al registrar en planilla: ' + (res.error || ''));
+      return;
+    }
+    if (res.yaIngresado) {
+      mostrarResultado('warn', `⚠️ ENTRADA YA UTILIZADA<br>Asistente: ${nombre}<br>${tipo}: ${doc}<br>Evento: ${codigo}`);
+    } else {
+      mostrarResultado('ok', `✅ ACCESO PERMITIDO<br>Asistente: ${nombre}<br>${tipo}: ${doc}<br>Evento: ${codigo}`);
+    }
+  } catch (err) {
+    mostrarResultado('err', 'Error de red al validar entrada.');
+  } finally {
+    setTimeout(() => { procesandoScan = false; }, 2200);
+  }
+}
+
+$('btn-cam-on').addEventListener('click', async () => {
+  $('scan-res').hidden = true;
+  if (!qrScanner) qrScanner = new Html5Qrcode('reader');
+  try {
+    await qrScanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      procesarTextoQR
+    );
+    $('btn-cam-on').hidden = true;
+    $('btn-cam-off').hidden = false;
+  } catch (e) {
+    mostrarResultado('err', 'No se pudo abrir la cámara. Asegúrate de dar permisos en el navegador.');
+  }
+});
+
+$('btn-cam-off').addEventListener('click', async () => {
+  if (qrScanner) await qrScanner.stop();
+  $('btn-cam-on').hidden = false;
+  $('btn-cam-off').hidden = true;
+});
+
+if (CLAVE) intentarLogin(CLAVE);
+</script>
+</body>
+</html>
